@@ -1,6 +1,7 @@
 ## Entorno
 
-Requisitos: **Node.js ≥ 22** (la CI usa 24) y, para la prueba de humo, Chrome o Chromium.
+Requisitos: **Node.js ≥ 22** (la CI usa 24) y, para los tests de extremo a extremo, el Chromium de Playwright
+(`npx playwright install chromium`) u otro navegador con `PW_CHANNEL` o `PW_EXECUTABLE_PATH`.
 
 ```bash
 git clone https://github.com/Pablo-Caballero-Maria/simulador-iot-icc.git
@@ -15,7 +16,7 @@ npm run dev          # http://localhost:3000
 | `npm run build` · `npm start` | compilación y servidor de producción |
 | `npm test` | tests unitarios y de integración (Vitest) |
 | `npm run test:coverage` | los mismos, con cobertura de `src/sim` y `src/lib` (`coverage/`) |
-| `npm run test:e2e` | prueba de humo en Chrome sin interfaz (antes, `npm run build`; `CHROME_PATH` si Chrome no está en la ruta habitual) |
+| `npm run test:e2e` | tests de extremo a extremo con Playwright (antes, `npm run build`) |
 | `npm run check` | lint, tipos, formato y tests |
 | `npm run train:classifier` | reentrena y cuantiza la red del wearable |
 | `npm run results` | ejecuta los escenarios con varias semillas y guarda las cifras de la memoria |
@@ -30,7 +31,27 @@ npm run dev          # http://localhost:3000
 | `src/sim/station` | 11 | dispensador y firma, índice de congestión, enlaces |
 | `src/sim/simulation.test.ts` | 18 | integración de todos los escenarios |
 | `src/components/__tests__` | 7 | componentes con Testing Library, la consola conectada al motor y el panel lateral |
-| **Total** | **95** | más la prueba de humo en Chrome (`scripts/smoke.mjs`) |
+| **Total** | **95** | más los 11 tests de extremo a extremo de Playwright |
+
+## Tests de extremo a extremo
+
+**11 tests de Playwright** en [`e2e/`](https://github.com/Pablo-Caballero-Maria/simulador-iot-icc/tree/main/e2e)
+contra el build de producción (`next start`), en Chromium con WebGL por software (SwiftShader) para que la escena 3D
+se dibuje sin GPU. Cualquier error en la consola del navegador hace fallar el test.
+
+| Fichero | Qué recorre |
+| --- | --- |
+| `inicio.spec.ts` | el recorrido guiado, que la escena 3D se dibuje, la barra superior con los diez escenarios y el icono de la web |
+| `escenarios.spec.ts` | **taquicardia ventricular** (la red la detecta y la alerta llega a la consola), **fibrilación auricular** (la red la clasifica y se avisa a enfermería) y **órdenes falsas** (rechazadas por firma y por repetidas) |
+| `paneles.spec.ts` | datos y clasificador, mensajes con bytes reales, parámetros; un panel cada vez |
+| `paginas.spec.ts` | «Cómo funciona» y el estudio económico, que recalcula al cambiar un supuesto |
+
+## Telemetría
+
+En producción, Vercel Web Analytics (visitas, sin cookies) y Speed Insights (Core Web Vitals de visitas reales) se
+incluyen solo en el build que hace Vercel (`VERCEL=1`, ver
+[`VercelTelemetry.tsx`](https://github.com/Pablo-Caballero-Maria/simulador-iot-icc/blob/main/src/components/ui/VercelTelemetry.tsx)),
+así que ni el desarrollo local ni la CI cargan sus scripts.
 
 ## Integración continua
 
@@ -38,7 +59,7 @@ npm run dev          # http://localhost:3000
 flowchart LR
     P(["push / PR"]) --> Q["Lint, tipos y formato"]
     P --> T["Tests y cobertura"]
-    P --> B["Build y prueba de humo"]
+    P --> B["Build y Playwright"]
     P --> C["CodeQL"]
     Q & T & B --> I["Insignia de cobertura<br/>rama badges"]
 ```

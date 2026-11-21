@@ -1,0 +1,1 @@
+<sub>Simulador IoT · Insuficiencia cardíaca — [código](https://github.com/Pablo-Caballero-Maria/simulador-iot-icc) · [licencia MIT](https://github.com/Pablo-Caballero-Maria/simulador-iot-icc/blob/main/LICENSE) · datos sintéticos, no es un producto sanitario · ¿algo no cuadra? [abre un issue](https://github.com/Pablo-Caballero-Maria/simulador-iot-icc/issues/new/choose)</sub>

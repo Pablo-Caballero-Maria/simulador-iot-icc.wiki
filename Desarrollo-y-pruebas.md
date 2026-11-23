@@ -30,12 +30,13 @@ npm run dev          # http://localhost:3000
 | `src/sim/protocols` | 28 | vectores de la RFC 8949, tamaños MQTT y TLS, SenML, FHIR |
 | `src/sim/station` | 11 | dispensador y firma, índice de congestión, enlaces |
 | `src/sim/simulation.test.ts` | 18 | integración de todos los escenarios |
-| `src/components/__tests__` | 7 | componentes con Testing Library, la consola conectada al motor y el panel lateral |
-| **Total** | **95** | más los 11 tests de extremo a extremo de Playwright |
+| `src/components/__tests__` | 9 | componentes con Testing Library, la consola conectada al motor, el panel lateral, el botón del tema y el esqueleto de la escena 3D |
+| `src/lib/theme.test.ts` · `src/sw/sw.test.ts` | 7 | el tema (claro por defecto, guardado, aplicado antes de pintar) y qué guarda el *service worker* |
+| **Total** | **104** | más los 13 tests de extremo a extremo de Playwright |
 
 ## Tests de extremo a extremo
 
-**11 tests de Playwright** en [`e2e/`](https://github.com/Pablo-Caballero-Maria/simulador-iot-icc/tree/main/e2e)
+**13 tests de Playwright** en [`e2e/`](https://github.com/Pablo-Caballero-Maria/simulador-iot-icc/tree/main/e2e)
 contra el build de producción (`next start`), en Chromium con WebGL por software (SwiftShader) para que la escena 3D
 se dibuje sin GPU. Cualquier error en la consola del navegador hace fallar el test.
 
@@ -45,6 +46,18 @@ se dibuje sin GPU. Cualquier error en la consola del navegador hace fallar el te
 | `escenarios.spec.ts` | **taquicardia ventricular** (la red la detecta y la alerta llega a la consola), **fibrilación auricular** (la red la clasifica y se avisa a enfermería) y **órdenes falsas** (rechazadas por firma y por repetidas) |
 | `paneles.spec.ts` | datos y clasificador, mensajes con bytes reales, parámetros; un panel cada vez |
 | `paginas.spec.ts` | «Cómo funciona» y el estudio económico, que recalcula al cambiar un supuesto |
+| `offline.spec.ts` | abrir sin conexión páginas no visitadas y el simulador; el tema oscuro, que se recuerda al recargar |
+
+## Sin conexión, tema y carga
+
+- Un *service worker* de [Serwist](https://serwist.pages.dev) (`src/sw/`, servido en `/serwist/sw.js`) precachea el
+  build (three.js y la red neuronal incluidas) y descarga las tres páginas al instalarse: tras la primera visita el
+  simulador, que corre entero en el navegador, funciona sin conexión. Con `cacheComponents`, su ruta se prerenderiza
+  con `"use cache"` (Serwist marca la suya como estática con `dynamic`, que ahí no existe).
+- **Tema** claro (el de siempre, predeterminado) u oscuro, con el botón de la barra superior. El oscuro refleja en
+  `@layer theme` la paleta de Tailwind que usa la interfaz (50 ↔ 950…), así que los componentes no necesitan variantes
+  `dark:`; el cielo de la escena 3D y el papel del ECG cambian con él (`src/lib/theme.ts`).
+- **Esqueletos**: la silueta de la escena 3D mientras se descarga three.js, y las páginas de texto al navegar.
 
 ## Telemetría
 

@@ -64,5 +64,5 @@ flowchart LR
 
 ![El simulador en el escenario de fibrilación auricular](https://raw.githubusercontent.com/Pablo-Caballero-Maria/simulador-iot-icc/main/docs/img/simulador-clasificador.webp)
 
-Más contexto: [resumen del proyecto en mi portfolio](https://pablo-portfolio-woad.vercel.app/projects/heart-failure-ai)
+Más contexto: [resumen del proyecto en mi portfolio](https://pablo-caballero.vercel.app/projects/heart-failure-ai)
 (en inglés) y la [arquitectura del motor](https://github.com/Pablo-Caballero-Maria/simulador-iot-icc/blob/main/docs/ARQUITECTURA.md).

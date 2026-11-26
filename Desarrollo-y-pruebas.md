@@ -29,23 +29,24 @@ npm run dev          # http://localhost:3000
 | `src/sim/wearable` | 21 | detector de QRS (sensibilidad y VPP ≥ 99 %), exactitud de la red, formatos binarios, reglas, energía (ecuaciones 1, 2 y 4 de la memoria) |
 | `src/sim/protocols` | 28 | vectores de la RFC 8949, tamaños MQTT y TLS, SenML, FHIR |
 | `src/sim/station` | 11 | dispensador y firma, índice de congestión, enlaces |
-| `src/sim/simulation.test.ts` | 18 | integración de todos los escenarios |
-| `src/components/__tests__` | 9 | componentes con Testing Library, la consola conectada al motor, el panel lateral, el botón del tema y el esqueleto de la escena 3D |
-| `src/lib/theme.test.ts` · `src/sw/sw.test.ts` | 7 | el tema (claro por defecto, guardado, aplicado antes de pintar) y qué guarda el *service worker* |
-| **Total** | **104** | más los 13 tests de extremo a extremo de Playwright |
+| `src/sim/simulation.test.ts` · `src/sim/experiments.test.ts` | 19 | integración de todos los escenarios; la semana normal de «Compruébalo en tu navegador» |
+| `src/components/__tests__` | 12 | componentes con Testing Library, la consola conectada al motor, el panel lateral, el botón del tema, el esqueleto de la escena 3D, la calculadora (deslizador, valor exacto y fuera de rango) y la semana simulada con un worker falso |
+| `src/lib`, `src/sw` | 28 | el tema, la luz del día de la escena, los supuestos económicos (zod), el worker y su caché (TanStack Query), las cabeceras de seguridad y qué guarda el *service worker* |
+| **Total** | **129** | más los 18 tests de extremo a extremo de Playwright |
 
 ## Tests de extremo a extremo
 
-**13 tests de Playwright** en [`e2e/`](https://github.com/Pablo-Caballero-Maria/simulador-iot-icc/tree/main/e2e)
+**18 tests de Playwright** en [`e2e/`](https://github.com/Pablo-Caballero-Maria/simulador-iot-icc/tree/main/e2e)
 contra el build de producción (`next start`), en Chromium con WebGL por software (SwiftShader) para que la escena 3D
-se dibuje sin GPU. Cualquier error en la consola del navegador hace fallar el test.
+se dibuje sin GPU. Cualquier error en la consola del navegador, y cualquier violación del CSP, hace fallar el test.
 
 | Fichero | Qué recorre |
 | --- | --- |
 | `inicio.spec.ts` | el recorrido guiado, que la escena 3D se dibuje, la barra superior con los diez escenarios y el icono de la web |
 | `escenarios.spec.ts` | **taquicardia ventricular** (la red la detecta y la alerta llega a la consola), **fibrilación auricular** (la red la clasifica y se avisa a enfermería) y **órdenes falsas** (rechazadas por firma y por repetidas) |
 | `paneles.spec.ts` | datos y clasificador, mensajes con bytes reales, parámetros; un panel cada vez |
-| `paginas.spec.ts` | «Cómo funciona» y el estudio económico, que recalcula al cambiar un supuesto |
+| `paginas.spec.ts` | «Cómo funciona», con la semana normal repetida en el navegador, y el estudio económico, que recalcula al cambiar un supuesto y explica un valor fuera de rango |
+| `seguridad.spec.ts` | las cabeceras de seguridad en páginas y ficheros, y que el CSP bloquee un script de otro sitio |
 | `offline.spec.ts` | abrir sin conexión páginas no visitadas y el simulador; el tema oscuro, que se recuerda al recargar |
 
 ## Sin conexión, tema y carga
@@ -100,3 +101,25 @@ El proyecto usa [versionado semántico](https://semver.org/lang/es/) y anota los
 
 Vercel construye y publica cada *push* a `main` en [simulador-iot-icc.vercel.app](https://simulador-iot-icc.vercel.app);
 el resto de ramas reciben una vista previa.
+
+## Librerías de la interfaz y seguridad
+
+| Pieza | Para qué |
+| --- | --- |
+| zustand | el estado de la interfaz y el bucle de la simulación (`src/lib/sim-store.ts`) |
+| TanStack Query | la semana normal simulada en un Web Worker, guardada por semilla (`src/lib/reproduce.ts`) |
+| React Hook Form + Zod | los supuestos de la calculadora económica (`src/lib/economics-form.ts`); Zod también valida los mensajes del worker y va sin `eval` (`src/lib/zod.ts`) |
+| Motion | los pasos del recorrido, el cambio de herramienta y las filas nuevas; nada si se pide reducir el movimiento |
+
+Las **cabeceras de seguridad** (`src/lib/security-headers.ts`, aplicadas en `next.config.ts`): Content Security Policy
+(solo la propia web; `blob:` para el worker que monta troika para el texto 3D), HSTS, `nosniff`, sin incrustar,
+`Referrer-Policy`, `Cross-Origin-Opener-Policy` y `Permissions-Policy`. En Vercel, el Firewall registra las sondas de
+escáneres y el tráfico de bots.
+
+## La escena 3D
+
+Low-poly y ligera: `src/components/scene/Props.tsx` reúne los elementos reutilizables (árboles, farolas, bancos,
+coches, casas, vallas, ventanas…) y dibuja con instancias los que se repiten; `Neighborhood.tsx` coloca el barrio,
+`House.tsx` la casa y el jardín e `Infrastructure.tsx` la torre, la nube, el hospital y la ambulancia. Los muebles y el
+decorado quedan fuera de los recorridos del paciente y de la ambulancia. Las farolas se encienden al anochecer con la
+hora simulada (`src/lib/daylight.ts`).

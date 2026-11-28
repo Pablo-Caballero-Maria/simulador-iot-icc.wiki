@@ -30,9 +30,10 @@ npm run dev          # http://localhost:3000
 | `src/sim/protocols` | 28 | vectores de la RFC 8949, tamaños MQTT y TLS, SenML, FHIR |
 | `src/sim/station` | 11 | dispensador y firma, índice de congestión, enlaces |
 | `src/sim/simulation.test.ts` · `src/sim/experiments.test.ts` | 19 | integración de todos los escenarios; la semana normal de «Compruébalo en tu navegador» |
-| `src/components/__tests__` | 12 | componentes con Testing Library, la consola conectada al motor, el panel lateral, el botón del tema, el esqueleto de la escena 3D, la calculadora (deslizador, valor exacto y fuera de rango) y la semana simulada con un worker falso |
-| `src/lib`, `src/sw` | 28 | el tema, la luz del día de la escena, los supuestos económicos (zod), el worker y su caché (TanStack Query), las cabeceras de seguridad y qué guarda el *service worker* |
-| **Total** | **129** | más los 18 tests de extremo a extremo de Playwright |
+| `src/sim/host.test.ts` | 5 | la simulación del Web Worker: fotos en datos planos, presupuesto de cálculo, mensajes nuevos, acciones del usuario y lo mismo a través de Comlink |
+| `src/components/__tests__` | 12 | componentes con Testing Library, la consola conectada al motor (un `MessageChannel` hace de worker), el panel lateral, el botón del tema, el esqueleto de la escena 3D, la calculadora (deslizador, valor exacto y fuera de rango) y la semana simulada con un worker falso que habla Comlink |
+| `src/lib`, `src/sw` | 29 | el tema, la luz del día de la escena, los supuestos económicos (zod), el worker de la semana normal y su caché (TanStack Query), las cabeceras de seguridad, qué guarda el *service worker* y que sirva los scripts de los workers con su URL |
+| **Total** | **135** | más los 18 tests de extremo a extremo de Playwright |
 
 ## Tests de extremo a extremo
 
@@ -106,9 +107,10 @@ el resto de ramas reciben una vista previa.
 
 | Pieza | Para qué |
 | --- | --- |
-| zustand | el estado de la interfaz y el bucle de la simulación (`src/lib/sim-store.ts`) |
+| Comlink | los dos Web Workers: la simulación en vivo (`src/lib/simulation.worker.ts`, con `src/sim/host.ts`) y la semana normal (`src/lib/normal-week.worker.ts`); la página llama a sus funciones y recibe promesas |
+| zustand | el estado de la interfaz y el bucle que pide al worker que avance en cada fotograma (`src/lib/sim-store.ts`) |
 | TanStack Query | la semana normal simulada en un Web Worker, guardada por semilla (`src/lib/reproduce.ts`) |
-| React Hook Form + Zod | los supuestos de la calculadora económica (`src/lib/economics-form.ts`); Zod también valida los mensajes del worker y va sin `eval` (`src/lib/zod.ts`) |
+| React Hook Form + Zod | los supuestos de la calculadora económica (`src/lib/economics-form.ts`); Zod también valida la petición y el resultado del worker de la semana normal y va sin `eval` (`src/lib/zod.ts`) |
 | Motion | los pasos del recorrido, el cambio de herramienta y las filas nuevas; nada si se pide reducir el movimiento |
 
 Las **cabeceras de seguridad** (`src/lib/security-headers.ts`, aplicadas en `next.config.ts`): Content Security Policy

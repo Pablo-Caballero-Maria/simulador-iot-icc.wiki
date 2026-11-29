@@ -17,7 +17,7 @@ npm run dev          # http://localhost:3000
 | `npm test` | tests unitarios y de integración (Vitest) |
 | `npm run test:coverage` | los mismos, con cobertura de `src/sim`, `src/lib`, `src/hooks` y `src/sw` (`coverage/`) |
 | `npm run test:e2e` | tests de extremo a extremo con Playwright (antes, `npm run build`) |
-| `npm run check` | lint, tipos, formato y tests |
+| `npm run check` | tipos, lint, formato y tests |
 | `npm run train:classifier` | reentrena y cuantiza la red del wearable |
 | `npm run results` | ejecuta los escenarios con varias semillas y guarda las cifras de la memoria |
 

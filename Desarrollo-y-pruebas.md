@@ -1,6 +1,6 @@
 ## Entorno
 
-Requisitos: **Node.js ≥ 22** (la CI usa 24) y, para los tests de extremo a extremo, el Chromium de Playwright
+Requisitos: **Node.js 24** y, para los tests de extremo a extremo, el Chromium de Playwright
 (`npx playwright install chromium`) u otro navegador con `PW_CHANNEL` o `PW_EXECUTABLE_PATH`.
 
 ```bash
@@ -15,7 +15,7 @@ npm run dev          # http://localhost:3000
 | `npm run dev` | servidor de desarrollo |
 | `npm run build` · `npm start` | compilación y servidor de producción |
 | `npm test` | tests unitarios y de integración (Vitest) |
-| `npm run test:coverage` | los mismos, con cobertura de `src/sim` y `src/lib` (`coverage/`) |
+| `npm run test:coverage` | los mismos, con cobertura de `src/sim`, `src/lib`, `src/hooks` y `src/sw` (`coverage/`) |
 | `npm run test:e2e` | tests de extremo a extremo con Playwright (antes, `npm run build`) |
 | `npm run check` | lint, tipos, formato y tests |
 | `npm run train:classifier` | reentrena y cuantiza la red del wearable |
@@ -58,7 +58,11 @@ se dibuje sin GPU. Cualquier error en la consola del navegador, y cualquier viol
   con `"use cache"` (Serwist marca la suya como estática con `dynamic`, que ahí no existe).
 - **Tema** claro (el de siempre, predeterminado) u oscuro, con el botón de la barra superior. El oscuro refleja en
   `@layer theme` la paleta de Tailwind que usa la interfaz (50 ↔ 950…), así que los componentes no necesitan variantes
-  `dark:`; el cielo de la escena 3D y el papel del ECG cambian con él (`src/lib/theme.ts`).
+  `dark:`; el cielo de la escena 3D y el papel del ECG cambian con él (`src/lib/theme.ts`, `src/hooks/useTheme.ts`).
+- **Solo Tailwind**: `src/app/globals.css` guarda únicamente su configuración (tema, animaciones, variante `dark:` y
+  paleta oscura); todo el estilo son clases en cada elemento, lo de la página en `<html>` y `<body>`, y las
+  combinaciones repetidas (la barra de desplazamiento fina, el `<summary>` sin triángulo) en
+  `src/components/ui/classes.ts`.
 - **Esqueletos**: la silueta de la escena 3D mientras se descarga three.js, y las páginas de texto al navegar.
 
 ## Telemetría
